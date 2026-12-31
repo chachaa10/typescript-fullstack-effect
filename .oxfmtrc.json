@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "ignorePatterns": [
+    "src/frontend/routeTree.gen.ts",
+    "src/backend/platform/config/env.generated.ts",
+    "src/backend/platform/db/contract.d.ts",
+    "src/backend/platform/db/contract.json",
+    ".output/**",
+    "src/frontend/shared/ui/**"
+  ]
+}

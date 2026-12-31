@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  static:
+    name: Format, lint and typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.5.0"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
+      - run: bun install --frozen-lockfile
+      - run: bun run env:codegen
+      - run: bun run db:emit
+      - run: bun run config:emit
+      - run: bun run fmt:check
+      - run: bun run lint
+      - run: bun run typecheck
+
+  test:
+    name: Unit, architecture and database tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.5.0"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
+      - run: bun install --frozen-lockfile
+      - run: bun run env:codegen
+      - run: bun run db:emit
+      - run: bun run db:init && bun run db:verify
+      - run: bun run test:unit
+      - run: bun run test:arch
+      - run: bun scripts/arch-report.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: architecture-reports
+          path: reports/
+
+  build:
+    name: Build and budgets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.5.0"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
+      - run: bun install --frozen-lockfile
+      - run: bun run env:codegen
+      - run: bun run db:emit
+      - run: bun run build
+      - run: bun run budget
+
+  e2e:
+    name: Playwright e2e
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.5.0"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
+      - run: bun install --frozen-lockfile
+      - run: bun run env:codegen
+      - run: bun run db:emit
+      - run: bun run db:init
+      - run: docker compose up -d mailpit
+      - run: bunx playwright install --with-deps chromium
+      - run: bun run test:e2e

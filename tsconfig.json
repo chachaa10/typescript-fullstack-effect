@@ -1,0 +1,50 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "types": ["bun", "vite/client", "vitest/globals"],
+    "paths": {
+      "@/*": ["./src/frontend/*"],
+      "@app/*": ["./src/frontend/app/*"],
+      "@pages/*": ["./src/frontend/pages/*"],
+      "@widgets/*": ["./src/frontend/widgets/*"],
+      "@features/*": ["./src/frontend/features/*"],
+      "@entities/*": ["./src/frontend/entities/*"],
+      "@shared-ui/*": ["./src/frontend/shared/ui/*"],
+      "@frontend-shared/*": ["./src/frontend/shared/*"],
+      "@/shared/ui/*": ["./src/frontend/shared/ui/*"],
+      "@/lib/*": ["./src/frontend/shared/lib/*"],
+      "@/hooks/*": ["./src/frontend/shared/hooks/*"],
+      "@backend/*": ["./src/backend/*"],
+      "@shared/*": ["./src/shared/*"],
+      "@contracts/*": ["./src/shared/contracts/*"],
+      "@tests/*": ["./tests/*"],
+      "@env": ["./src/backend/platform/config/env.generated.ts"],
+      "@identity/server": ["./src/backend/modules/identity/index.ts"],
+      "@tasks/server": ["./src/backend/modules/tasks/index.ts"]
+    }
+  },
+  "include": [
+    "src",
+    "tests",
+    "scripts",
+    "config",
+    "*.config.ts",
+    "prisma.config.ts",
+    "evlog.config.ts"
+  ],
+  "incremental": true,
+  "tsBuildInfoFile": ".output/tsconfig.tsbuildinfo",
+  "exclude": ["node_modules", ".output", "dist", "coverage", "reports"]
+}

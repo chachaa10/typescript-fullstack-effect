@@ -1,0 +1,54 @@
+name: modular-monolith
+
+services:
+  # Opt-in alternative database. Switch DATABASE_DRIVER=postgres and DATABASE_URL
+  # to use it; see docs/DATABASE_SWAP.md. SQLite needs no container.
+  postgres:
+    image: postgres:18-alpine
+    profiles: ["postgres"]
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Local SMTP catcher for verification emails: SMTP on 1025, Web UI / API on 8025.
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+  app:
+    build: .
+    profiles: ["app"]
+    ports:
+      - "3000:3000"
+    environment:
+      APP_ENV: production
+      PORT: "3000"
+      DATABASE_DRIVER: sqlite
+      DATABASE_URL: /app/data/app.db
+      BETTER_AUTH_URL: http://localhost:3000
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-dev_only_replace_with_at_least_32_random_characters_before_deploy}
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      EMAIL_FROM: "Modular Monolith <no-reply@localhost>"
+    volumes:
+      - appdata:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+        required: false
+
+volumes:
+  pgdata:
+  appdata:

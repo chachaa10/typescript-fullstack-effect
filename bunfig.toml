@@ -1,0 +1,2 @@
+# Varlock resolves .env files; Bun's auto-loading must be disabled to avoid conflicts.
+env = false
